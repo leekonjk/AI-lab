@@ -51,7 +51,7 @@ def render_footer():
             </div>
             <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; justify-content: space-between; align-items: center;">
                 <p style="color: #888; font-size: 13px; margin: 0;">© 2025 SmartEd. All rights reserved. Built with UCI Student Performance Dataset.</p>
-                <p style="color: #888; font-size: 13px; margin: 0;">Powered by XGBoost ML • Ollama AI</p>
+                <p style="color: #888; font-size: 13px; margin: 0;">Powered by ML Ensemble • Ollama AI</p>
             </div>
         </div>
     """, unsafe_allow_html=True)

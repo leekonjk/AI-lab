@@ -29,24 +29,9 @@ def load_model():
             - label_encoders: Dict of label encoders for categorical vars
             - metrics: Dict with model performance metrics
     """
-    # Try XGBoost first, fallback to model_bundle
-    xgboost_path = 'models/xgboost_regression.pkl'
+    # Always use model_bundle.pkl which contains all models, scalers, and metadata
     model_path = 'models/model_bundle.pkl'
     
-    if os.path.exists(xgboost_path):
-        bundle = joblib.load(xgboost_path)
-        # Handle different bundle formats
-        if isinstance(bundle, dict):
-            if 'regression_model' not in bundle:
-                return {'regression_model': bundle.get('model', bundle), 'scaler': bundle.get('scaler'), 'feature_names': bundle.get('feature_names', [])}
-            return bundle
-        else:
-            # It's a raw model object, load model_bundle for scaler/features
-            if os.path.exists(model_path):
-                main_bundle = joblib.load(model_path)
-                main_bundle['regression_model'] = bundle
-                return main_bundle
-            return {'regression_model': bundle, 'scaler': None, 'feature_names': []}
     if os.path.exists(model_path):
         return joblib.load(model_path)
     return None
@@ -77,8 +62,12 @@ def predict_grade(model_bundle, answers):
     try:
         # Extract model components
         model = model_bundle['regression_model']
-        scaler = model_bundle['scaler']
-        features = model_bundle['feature_names']
+        scaler = model_bundle.get('scaler')
+        features = model_bundle.get('feature_names', [])
+        context_model = model_bundle.get('context_regression_model')
+        context_scaler = model_bundle.get('context_scaler')
+        context_features = model_bundle.get('context_feature_names', [])
+        label_encoders = model_bundle.get('label_encoders', {})
         
         # Categorical to numeric mappings
         # These match the encoding used during training
@@ -104,9 +93,20 @@ def predict_grade(model_bundle, answers):
         
         # Convert answers
         data = answers.copy()
-        for col, mapping in cat_mappings.items():
-            if col in data and isinstance(data[col], str):
-                data[col] = mapping.get(data[col], 0)
+        if label_encoders:
+            for col, le in label_encoders.items():
+                if col in data and isinstance(data[col], str):
+                    try:
+                        if data[col] in le.classes_:
+                            data[col] = int(le.transform([data[col]])[0])
+                        else:
+                            data[col] = 0
+                    except Exception:
+                        data[col] = 0
+        else:
+            for col, mapping in cat_mappings.items():
+                if col in data and isinstance(data[col], str):
+                    data[col] = mapping.get(data[col], 0)
         
         # Default values for all features
         # Used when a feature is not in the answers
@@ -123,13 +123,62 @@ def predict_grade(model_bundle, answers):
         for k, v in data.items():
             if k in full_data:
                 full_data[k] = v
-        
-        # Create DataFrame and scale
-        input_df = pd.DataFrame([full_data])[features]
-        input_scaled = scaler.transform(input_df)
-        
-        # Predict and clip to valid range
-        pred = model.predict(input_scaled)[0]
+
+        numeric_ranges = {
+            'age': (15, 22),
+            'absences': (0, 93),
+            'G1': (0, 20),
+            'G2': (0, 20),
+            'studytime': (1, 4),
+            'traveltime': (1, 4),
+            'failures': (0, 3),
+            'famrel': (1, 5),
+            'freetime': (1, 5),
+            'goout': (1, 5),
+            'Dalc': (1, 5),
+            'Walc': (1, 5),
+            'health': (1, 5),
+            'Medu': (0, 4),
+            'Fedu': (0, 4),
+        }
+
+        for col, (mn, mx) in numeric_ranges.items():
+            if col in full_data:
+                try:
+                    val = float(full_data[col])
+                    full_data[col] = float(np.clip(val, mn, mx))
+                except Exception:
+                    full_data[col] = float(mn)
+
+        base_df = pd.DataFrame([full_data])
+
+        def _predict(_model, _scaler, _features):
+            df = base_df
+            if _features:
+                df = df[_features]
+            if _scaler is not None:
+                X_scaled = _scaler.transform(df)
+                X = pd.DataFrame(X_scaled, columns=df.columns)
+            else:
+                X = df
+            return float(_model.predict(X)[0])
+
+        pred_grade = _predict(model, scaler, features)
+
+        pred = pred_grade
+        if context_model is not None and context_features:
+            try:
+                pred_context = _predict(context_model, context_scaler, context_features)
+                blend = model_bundle.get('blend', {})
+                w_grade = float(blend.get('grade_weight', 0.7))
+                w_ctx = float(blend.get('context_weight', 0.3))
+                w_sum = (w_grade + w_ctx) if (w_grade + w_ctx) != 0 else 1.0
+                w_grade /= w_sum
+                w_ctx /= w_sum
+                pred = (w_grade * pred_grade) + (w_ctx * pred_context)
+            except Exception:
+                pred = pred_grade
+
         return float(np.clip(pred, 0, 20))
         
     except Exception as e:

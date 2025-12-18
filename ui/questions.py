@@ -16,7 +16,7 @@ Question Categories:
 """
 
 # Total number of questions in the quiz
-NUM_QUESTIONS = 23
+NUM_QUESTIONS = 32
 
 # All quiz questions with their configurations
 QUESTIONS = [
@@ -24,6 +24,16 @@ QUESTIONS = [
     # SECTION 1: BASIC INFO
     # Questions about student's basic demographic information
     # =========================================================================
+    {
+        "id": "school",
+        "q": "Which school does the student attend?",
+        "hint": "Select the school code",
+        "type": "choice",
+        "opts": [
+            {"e": "🏫", "t": "Collage", "v": "GP"},
+            {"e": "🏫", "t": "Secondary", "v": "MS"}
+        ]
+    },
     {
         "id": "sex",
         "q": "What is the student's gender?",
@@ -166,6 +176,33 @@ QUESTIONS = [
             {"e": "🥰", "t": "Excellent", "v": 5}
         ]
     },
+
+    {
+        "id": "freetime",
+        "q": "How much free time does the student have after school?",
+        "hint": "Free time level (1=very low, 5=very high)",
+        "type": "choice",
+        "opts": [
+            {"e": "1️⃣", "t": "Very Low", "v": 1},
+            {"e": "2️⃣", "t": "Low", "v": 2},
+            {"e": "3️⃣", "t": "Medium", "v": 3},
+            {"e": "4️⃣", "t": "High", "v": 4},
+            {"e": "5️⃣", "t": "Very High", "v": 5}
+        ]
+    },
+    {
+        "id": "goout",
+        "q": "How often does the student go out with friends?",
+        "hint": "Going out level (1=very low, 5=very high)",
+        "type": "choice",
+        "opts": [
+            {"e": "1️⃣", "t": "Very Low", "v": 1},
+            {"e": "2️⃣", "t": "Low", "v": 2},
+            {"e": "3️⃣", "t": "Medium", "v": 3},
+            {"e": "4️⃣", "t": "High", "v": 4},
+            {"e": "5️⃣", "t": "Very High", "v": 5}
+        ]
+    },
     
     # =========================================================================
     # SECTION 3: STUDY & SCHOOL
@@ -216,6 +253,46 @@ QUESTIONS = [
         "max": 93,
         "default": 4
     },
+
+    {
+        "id": "Dalc",
+        "q": "Pharmaceutical  drugs consumption to release stress ?",
+        "hint": "1=very low, 5=very high",
+        "type": "choice",
+        "opts": [
+            {"e": "1️⃣", "t": "Very Low", "v": 1},
+            {"e": "2️⃣", "t": "Low", "v": 2},
+            {"e": "3️⃣", "t": "Medium", "v": 3},
+            {"e": "4️⃣", "t": "High", "v": 4},
+            {"e": "5️⃣", "t": "Very High", "v": 5}
+        ]
+    },
+    {
+        "id": "Walc",
+        "q": "Weekend Pharmaceutical  drugs consumption to release stress ?",
+        "hint": "1=very low, 5=very high",
+        "type": "choice",
+        "opts": [
+            {"e": "1️⃣", "t": "Very Low", "v": 1},
+            {"e": "2️⃣", "t": "Low", "v": 2},
+            {"e": "3️⃣", "t": "Medium", "v": 3},
+            {"e": "4️⃣", "t": "High", "v": 4},
+            {"e": "5️⃣", "t": "Very High", "v": 5}
+        ]
+    },
+    {
+        "id": "health",
+        "q": "Current health status?",
+        "hint": "1=very bad, 5=very good",
+        "type": "choice",
+        "opts": [
+            {"e": "1️⃣", "t": "Very Bad", "v": 1},
+            {"e": "2️⃣", "t": "Bad", "v": 2},
+            {"e": "3️⃣", "t": "Neutral", "v": 3},
+            {"e": "4️⃣", "t": "Good", "v": 4},
+            {"e": "5️⃣", "t": "Very Good", "v": 5}
+        ]
+    },
     
     # =========================================================================
     # SECTION 4: SUPPORT & RESOURCES
@@ -251,6 +328,17 @@ QUESTIONS = [
             {"e": "❌", "t": "No", "v": "no"}
         ]
     },
+
+    {
+        "id": "activities",
+        "q": "Participates in extra-curricular activities?",
+        "hint": "Sports, clubs, volunteering, etc.",
+        "type": "choice",
+        "opts": [
+            {"e": "✅", "t": "Yes", "v": "yes"},
+            {"e": "❌", "t": "No", "v": "no"}
+        ]
+    },
     {
         "id": "internet",
         "q": "Internet access at home?",
@@ -262,6 +350,16 @@ QUESTIONS = [
         ]
     },
     {
+        "id": "nursery",
+        "q": "Did the student attend nursery school?",
+        "hint": "Early childhood education",
+        "type": "choice",
+        "opts": [
+            {"e": "✅", "t": "Yes", "v": "yes"},
+            {"e": "❌", "t": "No", "v": "no"}
+        ]
+    },
+    {
         "id": "higher",
         "q": "Wants to pursue higher education?",
         "hint": "Plans to attend university",
@@ -269,6 +367,17 @@ QUESTIONS = [
         "opts": [
             {"e": "🎓", "t": "Yes", "v": "yes"},
             {"e": "🚫", "t": "No", "v": "no"}
+        ]
+    },
+
+    {
+        "id": "romantic",
+        "q": "Are you currently in a committed relationship",
+        "hint": "This can affect focus and study routines",
+        "type": "choice",
+        "opts": [
+            {"e": "✅", "t": "Yes", "v": "yes"},
+            {"e": "❌", "t": "No", "v": "no"}
         ]
     },
     

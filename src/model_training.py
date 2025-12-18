@@ -8,6 +8,12 @@ try:
 except ImportError:
     XGBOOST_AVAILABLE = False
     print("Warning: XGBoost not installed. Skipping XGBoost models.")
+try:
+    from lightgbm import LGBMRegressor, LGBMClassifier
+    LIGHTGBM_AVAILABLE = True
+except ImportError:
+    LIGHTGBM_AVAILABLE = False
+    print("Warning: LightGBM not installed. Skipping LightGBM models.")
 from sklearn.metrics import (mean_absolute_error, mean_squared_error, r2_score,
                              accuracy_score, f1_score, classification_report, 
                              confusion_matrix)
@@ -28,6 +34,8 @@ class ModelTrainer:
             }
             if XGBOOST_AVAILABLE:
                 self.models['XGBoost'] = XGBRegressor(n_estimators=100, random_state=42, max_depth=5, learning_rate=0.1)
+            if LIGHTGBM_AVAILABLE:
+                self.models['LightGBM'] = LGBMRegressor(n_estimators=100, random_state=42, max_depth=5, learning_rate=0.1, verbose=-1)
         else:
             self.models = {
                 'Logistic Regression': LogisticRegression(max_iter=1000, random_state=42),
@@ -35,6 +43,8 @@ class ModelTrainer:
             }
             if XGBOOST_AVAILABLE:
                 self.models['XGBoost'] = XGBClassifier(n_estimators=100, random_state=42, max_depth=5, learning_rate=0.1, eval_metric='mlogloss')
+            if LIGHTGBM_AVAILABLE:
+                self.models['LightGBM'] = LGBMClassifier(n_estimators=100, random_state=42, max_depth=5, learning_rate=0.1, verbose=-1)
     
     def train_models(self, X_train, y_train):
         print(f"\n=== Training {self.task.upper()} Models ===")

@@ -92,6 +92,17 @@ def generate_pdf_report(answers, grade, student_name, ai_suggestions=None):
     pdf.cell(60, 6, f'Period 1 (G1): {g1}/20', 0, 0)
     pdf.cell(60, 6, f'Period 2 (G2): {g2}/20', 0, 0)
     pdf.cell(0, 6, f'Final (G3): {grade:.1f}/20', 0, 1)
+
+    # === FACTORS CONSIDERED ===
+    pdf.ln(4)
+    pdf.set_text_color(79, 70, 229)
+    pdf.set_font('Helvetica', 'B', 12)
+    pdf.cell(0, 8, 'FACTORS CONSIDERED', ln=True)
+    pdf.line(15, pdf.get_y(), 195, pdf.get_y())
+    pdf.ln(4)
+    pdf.set_text_color(60, 60, 60)
+    pdf.set_font('Helvetica', '', 10)
+    pdf.multi_cell(0, 5, "- Attendance\n- Quiz scores and assignment grades\n- Study habits\n- Family support\n- Previous academic performance\n- Lifestyle factors")
     
     # === AI RECOMMENDATIONS ===
     pdf.ln(5)
